@@ -87,15 +87,15 @@ export const PerformanceOptimizedImportDialog: React.FC<{
   currentStep,
   importData
 }) => {
-  const [preloadStarted, setPreloadStarted] = React.useState(false);
+  const preloadStarted = React.useRef(false);
 
   // Preload-Effekt für bessere UX
   React.useEffect(() => {
-    if (open && !preloadStarted) {
+    if (open && !preloadStarted.current) {
       preloadImportComponents();
-      setPreloadStarted(true);
+      preloadStarted.current = true;
     }
-  }, [open, preloadStarted]);
+  }, [open]);
 
   // Render nur die benötigte Komponente basierend auf currentStep
   const renderCurrentStep = () => {

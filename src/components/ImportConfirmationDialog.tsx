@@ -4,7 +4,7 @@
  * Enhanced with progress indicator and improved accessibility
  */
 
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConfigStore } from '../store/configStore';
 import ImportPreviewComponent from './ImportPreviewComponent';
@@ -54,7 +54,20 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
     validateBeforeImport: true,
     createBackup: true
   });
-  const [validationResult, setValidationResult] = useState<ReturnType<typeof validateConfig> | null>(null);
+  // Validierung, solange der Dialog mit einer Konfiguration geöffnet ist
+  const validationResult = useMemo(
+    () => (isOpen && config ? validateConfig(config) : null),
+    [isOpen, config, validateConfig]
+  );
+  // Bei einer neuen, ungültigen Validierung zurück zur Vorschau. Während des
+  // Renderns (nicht in einem Effect), damit kein Zwischenzustand sichtbar wird.
+  const [handledValidation, setHandledValidation] = useState(validationResult);
+  if (handledValidation !== validationResult) {
+    setHandledValidation(validationResult);
+    if (validationResult && !validationResult.isValid) {
+      setCurrentStep('preview');
+    }
+  }
   const [importProgress, setImportProgress] = useState(0);
   const [currentImportStep, setCurrentImportStep] = useState(0);
 
@@ -98,24 +111,11 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
     return steps;
   }, [t, validationResult, currentImportStep]);
 
-  // Validierung beim Öffnen des Dialogs
-  useEffect(() => {
-    if (isOpen && config) {
-      const validation = validateConfig(config);
-      setValidationResult(validation);
-      
-      if (!validation.isValid) {
-        setCurrentStep('preview');
-      }
-    }
-  }, [isOpen, config, validateConfig]);
-
   // Dialog schließen und Zustand zurücksetzen
   const handleClose = useCallback(() => {
     if (isImporting) return;
     
     setCurrentStep('preview');
-    setValidationResult(null);
     onClose();
   }, [isImporting, onClose]);
 

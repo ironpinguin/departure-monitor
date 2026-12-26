@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -26,9 +26,13 @@ interface StopConfigModalProps {
 const StopConfigModal: React.FC<StopConfigModalProps> = ({ open, onClose, onSave, initialConfig }) => {
   const [currentConfig, setCurrentConfig] = useState<StopConfig>(initialConfig);
 
-  useEffect(() => {
+  // Reset the form when the modal opens or closes, or initialConfig changes.
+  // Done during render (not in an effect) so the form never shows stale values.
+  const [resetFor, setResetFor] = useState({ initialConfig, open });
+  if (resetFor.initialConfig !== initialConfig || resetFor.open !== open) {
+    setResetFor({ initialConfig, open });
     setCurrentConfig(initialConfig);
-  }, [initialConfig, open]); // Reset form when modal opens or initialConfig changes
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;

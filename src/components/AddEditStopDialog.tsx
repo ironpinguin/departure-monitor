@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -59,8 +59,16 @@ const AddEditStopDialog: React.FC<AddEditStopDialogProps> = ({
     return result;
   }, [city]);
 
-  // Reset form when dialog opens or editingStop changes
-  useEffect(() => {
+  // Reset the form when the dialog opens or closes, or editingStop changes.
+  // Done during render (not in an effect) so the form never shows stale values.
+  const existingStopCount = existingStops.length;
+  const [resetFor, setResetFor] = useState({ editingStop, existingStopCount, open });
+  if (
+    resetFor.editingStop !== editingStop
+    || resetFor.existingStopCount !== existingStopCount
+    || resetFor.open !== open
+  ) {
+    setResetFor({ editingStop, existingStopCount, open });
     if (editingStop) {
       setCity(editingStop.city);
       // Reconstruct a BasicStop so the search field is pre-filled when editing.
@@ -81,32 +89,29 @@ const AddEditStopDialog: React.FC<AddEditStopDialogProps> = ({
       setName('');
       setWalkingTimeMinutes(5);
       setVisible(true);
-      setPosition(existingStops.length);
+      setPosition(existingStopCount);
     }
-  }, [editingStop, existingStops.length, open]);
+  }
 
-  // Prefill the (editable) display name from the selected stop's fully
-  // qualified name so same-named stops across cities stay distinguishable.
-  // The user can still override it before saving.
-  useEffect(() => {
-    if (selectedStop) {
-      setName(selectedStop.longName || selectedStop.name);
-    }
-  }, [selectedStop]);
+  const handleSelectStop = (stop: BasicStop | null) => {
+    setSelectedStop(stop);
+    if (!stop) return;
 
-  // When adding a new stop, prefill the walking time from a matching predefined
-  // stop (if any) as a convenience. Don't override when editing.
-  useEffect(() => {
-    if (editingStop || !selectedStop) return;
+    // Prefill the (editable) display name from the selected stop's fully
+    // qualified name so same-named stops across cities stay distinguishable.
+    // The user can still override it before saving.
+    setName(stop.longName || stop.name);
 
+    // When adding a new stop, prefill the walking time from a matching
+    // predefined stop (if any) as a convenience. Don't override when editing.
+    if (editingStop) return;
     const predefinedMatch = PREDEFINED_STOPS[city].find(
-      stop => stop.stopId === selectedStop.id
+      predefined => predefined.stopId === stop.id
     );
-
     if (predefinedMatch) {
       setWalkingTimeMinutes(predefinedMatch.walkingTimeMinutes);
     }
-  }, [selectedStop, city, editingStop]);
+  };
 
   const handleSave = () => {
     if (!selectedStop) return;
@@ -153,7 +158,7 @@ const AddEditStopDialog: React.FC<AddEditStopDialogProps> = ({
           <StopSearch
             city={city}
             value={selectedStop}
-            onSelect={setSelectedStop}
+            onSelect={handleSelectStop}
             savedStops={savedStops}
           />
 

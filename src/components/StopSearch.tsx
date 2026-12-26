@@ -30,6 +30,22 @@ interface StopSearchProps {
   savedStops?: BasicStop[];
 }
 
+type RequestError = 'providerUnavailable' | 'failed';
+
+interface SearchResult {
+  city: Cities;
+  query: string;
+  options: BasicStop[];
+  error: RequestError | null;
+}
+
+interface LinesResult {
+  city: Cities;
+  stopId: string;
+  lines: Line[];
+  error: RequestError | null;
+}
+
 /**
  * Debounced stop search with autocomplete results and a preview of the lines
  * serving the selected stop. Provider-agnostic: it delegates to the correct
@@ -41,99 +57,100 @@ interface StopSearchProps {
 const StopSearch: React.FC<StopSearchProps> = ({ city, value, onSelect, savedStops = [] }) => {
   const { t } = useTranslation();
 
-  const [inputValue, setInputValue] = useState('');
-  const [options, setOptions] = useState<BasicStop[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState(value ? value.name : '');
 
-  const [lines, setLines] = useState<Line[]>([]);
-  const [linesLoading, setLinesLoading] = useState(false);
-  const [linesError, setLinesError] = useState<string | null>(null);
+  // Outcome of the last finished search / line lookup, with the request it
+  // belongs to. Whether something is loading, and what to show, is derived
+  // from comparing it with the current request.
+  const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
+  const [linesResult, setLinesResult] = useState<LinesResult | null>(null);
 
   const debouncedQuery = useDebounce(inputValue.trim(), 300);
 
   // Keep the text field in sync with the selected value. This pre-fills the
   // input when editing an existing stop and clears it when the value is reset
-  // (e.g. on a city change). It only fires when `value` changes, so it never
+  // (e.g. on a city change). It only happens when `value` changes, so it never
   // clobbers the text while the user is typing (typing does not change value).
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (syncedValue !== value) {
+    setSyncedValue(value);
     setInputValue(value ? value.name : '');
-  }, [value]);
+  }
 
-  // Reset the result list when the city changes; the parent clears the value.
-  useEffect(() => {
-    setOptions([]);
-    setError(null);
-  }, [city]);
+  // Search once the query is long enough, but not for the label of an
+  // already-selected stop.
+  const queryLongEnough = debouncedQuery.length >= MIN_QUERY_LENGTH;
+  const shouldSearch = queryLongEnough && !(value && debouncedQuery === value.name);
 
   // Run the debounced search.
   useEffect(() => {
-    // Don't search for the label of an already-selected stop.
-    if (value && debouncedQuery === value.name) {
-      return;
-    }
-
-    if (debouncedQuery.length < MIN_QUERY_LENGTH) {
-      setOptions([]);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+    if (!shouldSearch) return;
 
     let active = true;
-    setLoading(true);
-    setError(null);
 
     searchStops(city, debouncedQuery)
       .then((results) => {
-        if (active) setOptions(results);
+        if (active) setSearchResult({ city, query: debouncedQuery, options: results, error: null });
       })
       .catch((err: unknown) => {
         if (active) {
-          setOptions([]);
-          setError(err instanceof ProviderUnavailableError ? t('stopSearch.providerUnavailable') : t('stopSearch.error'));
+          setSearchResult({
+            city,
+            query: debouncedQuery,
+            options: [],
+            error: err instanceof ProviderUnavailableError ? 'providerUnavailable' : 'failed',
+          });
         }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [debouncedQuery, city, value, t]);
+  }, [debouncedQuery, city, shouldSearch]);
+
+  // Results of another city are never shown.
+  const cityResult = searchResult?.city === city ? searchResult : null;
+  const loading = shouldSearch && cityResult?.query !== debouncedQuery;
+  // While a new search runs, the previous results stay visible.
+  const options = queryLongEnough ? cityResult?.options ?? [] : [];
+  const errorKind = queryLongEnough && !loading ? cityResult?.error ?? null : null;
+  const error = errorKind
+    ? t(errorKind === 'providerUnavailable' ? 'stopSearch.providerUnavailable' : 'stopSearch.error')
+    : null;
 
   // Load the line preview for the selected stop.
+  const selectedStopId = value?.id ?? null;
   useEffect(() => {
-    if (!value) {
-      setLines([]);
-      setLinesError(null);
-      setLinesLoading(false);
-      return;
-    }
+    if (selectedStopId === null) return;
 
     let active = true;
-    setLinesLoading(true);
-    setLinesError(null);
 
-    getLinesForStop(city, value.id)
+    getLinesForStop(city, selectedStopId)
       .then((result) => {
-        if (active) setLines(result);
+        if (active) setLinesResult({ city, stopId: selectedStopId, lines: result, error: null });
       })
       .catch((err: unknown) => {
         if (active) {
-          setLines([]);
-          setLinesError(err instanceof ProviderUnavailableError ? t('stopSearch.providerUnavailable') : t('stopSearch.linesError'));
+          setLinesResult({
+            city,
+            stopId: selectedStopId,
+            lines: [],
+            error: err instanceof ProviderUnavailableError ? 'providerUnavailable' : 'failed',
+          });
         }
-      })
-      .finally(() => {
-        if (active) setLinesLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [value, city, t]);
+  }, [selectedStopId, city]);
+
+  const stopLines = linesResult?.city === city && linesResult.stopId === selectedStopId ? linesResult : null;
+  const linesLoading = selectedStopId !== null && stopLines === null;
+  const lines = stopLines?.lines ?? [];
+  const linesError = stopLines?.error
+    ? t(stopLines.error === 'providerUnavailable' ? 'stopSearch.providerUnavailable' : 'stopSearch.linesError')
+    : null;
 
   // Below the minimum query length, offer the curated "saved" stops instead of
   // hitting the API; once the user types enough, switch to live results.
