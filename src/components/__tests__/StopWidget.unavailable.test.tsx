@@ -30,6 +30,13 @@ describe('StopWidget provider availability', () => {
     expect(screen.queryByText('stopWidget.noDepartures')).not.toBeInTheDocument();
   });
 
+  it('asks to select the stop again when the provider does not know it', () => {
+    render(<StopWidget stopConfig={stop} departures={[]} stopNotFound onRefresh={() => {}} maxDeparturesShown={5} />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('stopWidget.stopNotFound');
+    expect(screen.queryByText('stopWidget.noDepartures')).not.toBeInTheDocument();
+  });
+
   it('still shows "no departures" when the provider is reachable', () => {
     render(<StopWidget stopConfig={stop} departures={[]} onRefresh={() => {}} maxDeparturesShown={5} />);
 

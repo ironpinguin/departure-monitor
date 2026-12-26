@@ -8,10 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
--
+- Footer with a link to the Transitous data sources and a contact link, as
+  the Transitous usage policy requires.
+- Message in the stop tile when the data provider does not know a stop,
+  asking to select the stop again.
 
 ### Changed
--
+- **Würzburg data source** - Würzburg departures, stop search and line
+  preview now come from [Transitous](https://transitous.org) (DELFI open
+  data) instead of the Bahnland Bayern EFA, which has blocked third-party
+  clients since November 2026 (#72). The browser calls `api.transitous.org`
+  directly; the `/wuerzburg-api` proxy is no longer needed and was removed
+  from `nginx.conf`, `vite.config.ts` and the installation guides.
+- Würzburg stops saved with the previous provider (e.g. `de:09663:308`) are
+  converted to Transitous stop IDs automatically when they are first loaded.
+- Predefined Würzburg stops use the current names "Philosophische Fakultät"
+  and "Hubland TGZ".
+- Cancelled Würzburg departures are no longer listed.
 
 ### Deprecated
 -

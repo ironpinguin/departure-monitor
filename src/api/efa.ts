@@ -8,9 +8,7 @@ import type {
 
 /**
  * Shared parsing helpers for EFA (Elektronische Fahrplanauskunft) rapidJSON
- * responses. Both Würzburg (whitelabel.bahnland-bayern.de) and Munich
- * (efa.mvv-muenchen.de) expose the same rapidJSON schema, so the mapping into
- * the app's `BasicStop` / `Line` models is identical for both providers.
+ * responses, as returned by the Munich stop search (efa.mvv-muenchen.de).
  */
 
 /**

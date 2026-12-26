@@ -15,7 +15,8 @@ import {
   Select,
   MenuItem,
   FormControl,
-  Tooltip
+  Tooltip,
+  Link
 } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -29,8 +30,12 @@ import { useConfigStore } from './store/configStore';
 import type { Departure, StopConfig } from './models';
 import { fetchMuenchenDepartures } from './api/muenchenApi';
 import { logger } from './utils/logger';
-import { fetchWuerzburgDepartures } from './api/wuerzburgApi';
-import { ProviderUnavailableError } from './api/errors';
+import { fetchWuerzburgDepartures, resolveWuerzburgStopId } from './api/wuerzburgApi';
+import { ProviderUnavailableError, StopNotFoundError } from './api/errors';
+
+/** Shown next to the data source note, as the Transitous usage policy asks for contact information. */
+const CONTACT_URL = 'https://github.com/ironpinguin/departure-monitor';
+const TRANSITOUS_SOURCES_URL = 'https://transitous.org/sources/';
 
 import './App.css';
 
@@ -40,6 +45,8 @@ const App: React.FC = () => {
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   // Stops whose data provider currently refuses to serve us (e.g. HTTP 429).
   const [providerUnavailable, setProviderUnavailable] = useState<Record<string, boolean>>({});
+  // Stops the data provider does not know (e.g. an old ID that could not be converted).
+  const [stopNotFound, setStopNotFound] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
   const [autoRefreshPaused, setAutoRefreshPaused] = useState(false);
   const [lastUpdateTime, setLastUpdateTime] = useState<Date | null>(null);
@@ -75,6 +82,7 @@ const App: React.FC = () => {
       
       let departures: Departure[];
       let unavailable = false;
+      let notFound = false;
 
       if (stop.city === 'muc') {
         try {
@@ -89,14 +97,25 @@ const App: React.FC = () => {
         }
       } else if (stop.city === 'wue') {
         try {
-          departures = await fetchWuerzburgDepartures(stop.stopId);
+          // Stops saved with the previous provider have an ID Transitous does
+          // not know. Convert it once and keep the new ID in the configuration.
+          const stopId = await resolveWuerzburgStopId(stop.stopId);
+          if (stopId !== stop.stopId) {
+            const store = useConfigStore.getState();
+            store.setStops(store.stops.map((s) => (
+              s.id === stop.id && s.stopId === stop.stopId ? { ...s, stopId } : s
+            )));
+            logger.info('Converted Würzburg stop ID', { stopName: stop.name, from: stop.stopId, to: stopId });
+          }
+          departures = await fetchWuerzburgDepartures(stopId);
         } catch (err) {
           logger.error('Error fetching departures for Würzburg stop', { stopName: stop.name }, err as Error);
           // Set empty departures but don't treat as a global error. If the
-          // provider blocks us, the widget explains that instead of claiming
-          // there are no departures.
+          // provider blocks us or does not know the stop, the widget explains
+          // that instead of claiming there are no departures.
           departures = [];
           unavailable = err instanceof ProviderUnavailableError;
+          notFound = err instanceof StopNotFoundError;
         }
       } else {
         throw new Error(t('unsupportedCity', { city: stop.city }));
@@ -107,6 +126,7 @@ const App: React.FC = () => {
         [stop.id]: departures || [] // Ensure we always have an array even if undefined
       }));
       setProviderUnavailable(prev => ({ ...prev, [stop.id]: unavailable }));
+      setStopNotFound(prev => ({ ...prev, [stop.id]: notFound }));
 
       setError(null);
     } catch (err) {
@@ -371,6 +391,7 @@ const App: React.FC = () => {
                   departures={departuresMap[stop.id] || []}
                   isLoading={loading[stop.id] || false}
                   providerUnavailable={providerUnavailable[stop.id] || false}
+                  stopNotFound={stopNotFound[stop.id] || false}
                   onRefresh={() => handleRefresh(stop.id)}
                   onConfigure={handleConfigure}
                   maxDeparturesShown={maxDeparturesShown}
@@ -378,6 +399,22 @@ const App: React.FC = () => {
               ))}
           </Dashboard>
         </Container>
+
+        <Box
+          component="footer"
+          sx={{ px: 2, py: 0.5, textAlign: 'center', borderTop: 1, borderColor: 'divider' }}
+        >
+          <Typography variant="caption" color="text.secondary">
+            {t('footer.wuerzburgData')}{' '}
+            <Link href={TRANSITOUS_SOURCES_URL} target="_blank" rel="noopener noreferrer">
+              {t('footer.dataSources')}
+            </Link>
+            {' · '}
+            <Link href={CONTACT_URL} target="_blank" rel="noopener noreferrer">
+              {t('footer.contact')}
+            </Link>
+          </Typography>
+        </Box>
       </Box>
       
       <ConfigModal

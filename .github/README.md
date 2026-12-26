@@ -174,7 +174,7 @@ We welcome contributions in these areas:
 ### API Integration
 
 - **Munich (MVV)**: Public MVV API integration
-- **Würzburg**: EFA API via proxy
+- **Würzburg**: [Transitous](https://transitous.org) API (DELFI open data), called directly from the browser
 - **Response Examples**: Available in `/docs/apis/` directory
 
 ## 🏗️ Architecture

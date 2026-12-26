@@ -109,7 +109,11 @@ The application uses the public MVV API to retrieve real-time departure data for
 
 ### Würzburg
 
-For Würzburg, the EFA API (Electronic Timetable Information) is used, which is accessed via a proxy.
+For Würzburg, the app uses [Transitous](https://transitous.org), a community-run routing service built on the official DELFI open data. The browser calls `api.transitous.org` directly, so no proxy is needed. Real-time data is available for part of the lines only.
+
+Transitous is free for non-commercial open-source use. Its [usage policy](https://transitous.org/api/) asks for a visible link to the [data sources](https://transitous.org/sources/) and for contact information; the app shows both in its footer. If you host a modified version, point the contact link (`CONTACT_URL` in `src/App.tsx`) to yourself.
+
+Stops saved with the previous Würzburg provider are converted to Transitous stop IDs automatically the first time they are loaded.
 
 ## Credits
 

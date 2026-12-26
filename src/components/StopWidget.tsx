@@ -19,6 +19,8 @@ interface StopWidgetProps {
   isLoading?: boolean;
   /** The stop's data provider currently blocks access (see ProviderUnavailableError). */
   providerUnavailable?: boolean;
+  /** The data provider does not know the stop's ID (see StopNotFoundError). */
+  stopNotFound?: boolean;
   onRefresh: () => void;
   onConfigure?: (updatedConfig: StopConfig) => void;
   maxDeparturesShown: number;
@@ -29,6 +31,7 @@ const StopWidget: React.FC<StopWidgetProps> = ({
   departures,
   isLoading = false,
   providerUnavailable = false,
+  stopNotFound = false,
   onRefresh,
   onConfigure,
   maxDeparturesShown
@@ -171,6 +174,13 @@ const StopWidget: React.FC<StopWidgetProps> = ({
   // Limit the number of departures based on the global setting
   const limitedDepartures = filteredDepartures.slice(0, maxDeparturesShown);
 
+  // Explain why there is nothing to show, most specific reason first.
+  const emptyMessage = providerUnavailable
+    ? t('stopWidget.providerUnavailable')
+    : stopNotFound
+      ? t('stopWidget.stopNotFound')
+      : t('stopWidget.noDepartures');
+
   // Render mobile card layout
   const renderMobileLayout = () => (
     <div>
@@ -196,7 +206,7 @@ const StopWidget: React.FC<StopWidgetProps> = ({
           aria-live="polite"
           role="status"
         >
-          {providerUnavailable ? t('stopWidget.providerUnavailable') : t('stopWidget.noDepartures')}
+          {emptyMessage}
         </div>
       ) : (
         <div style={{ marginTop: '1rem' }}>
@@ -233,7 +243,7 @@ const StopWidget: React.FC<StopWidgetProps> = ({
           aria-live="polite"
           role="status"
         >
-          {providerUnavailable ? t('stopWidget.providerUnavailable') : t('stopWidget.noDepartures')}
+          {emptyMessage}
         </div>
       ) : (
         <table

@@ -35,7 +35,13 @@
     "departureTime": "Live departure at {{time}}",
     "onTime": "On time",
     "delayed": "{{minutes}} minutes delay",
-    "providerUnavailable": "Departure data for this city is currently unavailable: the data provider is blocking requests."
+    "providerUnavailable": "Departure data for this city is currently unavailable: the data provider is blocking requests.",
+    "stopNotFound": "This stop was not found at the data provider. Please select it again in the settings."
+  },
+  "footer": {
+    "wuerzburgData": "Würzburg data: Transitous.",
+    "dataSources": "Data sources",
+    "contact": "Contact"
   },
   "transportTypes": {
     "bus": "Bus",
