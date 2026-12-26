@@ -43,6 +43,66 @@
     "dataSources": "Datenquellen",
     "contact": "Kontakt"
   },
+  "help": {
+    "open": "Hilfe",
+    "title": "Hilfe",
+    "intro": "Der Abfahrtsmonitor zeigt die nächsten Abfahrten an Ihren Haltestellen in München und Würzburg.",
+    "sections": {
+      "stops": {
+        "title": "Haltestellen verwalten",
+        "items": [
+          "Öffnen Sie die Einstellungen (Zahnrad oben rechts) und wechseln Sie zum Reiter „Haltestellenverwaltung“.",
+          "Mit „Haltestelle hinzufügen“ wählen Sie Stadt und Haltestelle. Tippen Sie dazu mindestens zwei Zeichen in die Suche.",
+          "Der Stift bearbeitet eine Haltestelle, der Papierkorb entfernt sie sofort.",
+          "Anzeigename, Gehzeit, Position und Sichtbarkeit legen Sie für jede Haltestelle einzeln fest."
+        ]
+      },
+      "departures": {
+        "title": "Abfahrten lesen",
+        "items": [
+          "Jede Kachel zeigt Linie, Ziel und Abfahrtszeit. Ein Wert wie (+4m) bedeutet vier Minuten Verspätung.",
+          "Abfahrten, die Sie mit Ihrer Gehzeit nicht mehr erreichen, werden ausgeblendet.",
+          "Der Pfeil an der Kachel lädt die Abfahrten dieser Haltestelle sofort neu."
+        ]
+      },
+      "transport": {
+        "title": "München und Würzburg",
+        "items": [
+          "München: Daten des MVV, Linien in den offiziellen Farben.",
+          "Würzburg: Daten von Transitous. Echtzeit gibt es nur für einen Teil der Linien; sonst sehen Sie die Abfahrt laut Fahrplan."
+        ]
+      },
+      "theme": {
+        "title": "Dunkelmodus",
+        "items": [
+          "Den Dunkelmodus schalten Sie mit dem Schalter oben links um, oder in den Einstellungen unter „Globale Einstellungen“."
+        ]
+      },
+      "language": {
+        "title": "Sprache",
+        "items": [
+          "Die Sprache wählen Sie im Auswahlfeld oben links: Deutsch oder Englisch."
+        ]
+      },
+      "autoRefresh": {
+        "title": "Auto-Aktualisierung",
+        "items": [
+          "Die Abfahrten werden im eingestellten Intervall neu geladen, mindestens alle 60 Sekunden.",
+          "Mit der Pause-Schaltfläche oder der Leertaste halten Sie die Aktualisierung an und setzen sie fort."
+        ]
+      },
+      "keyboard": {
+        "title": "Tastatur",
+        "items": [
+          "Tab und Umschalt+Tab wechseln zwischen den Bedienelementen.",
+          "Die Pfeiltasten bewegen den Fokus in der Abfahrtstabelle von Zelle zu Zelle.",
+          "Escape schließt die Einstellungen und diese Hilfe."
+        ]
+      }
+    },
+    "guideLink": "Ausführliches Benutzerhandbuch öffnen",
+    "guideLinkHint": "öffnet in einem neuen Tab"
+  },
   "transportTypes": {
     "bus": "Bus",
     "tram": "Straßenbahn",
@@ -83,7 +143,7 @@
   "addEditStopDialog": {
     "editStop": "Haltestelle bearbeiten",
     "addNewStop": "Haltestelle hinzufügen",
-    "deleteStop": "Heltestelle entfernen",
+    "deleteStop": "Haltestelle entfernen",
     "city": "Stadt",
     "stop": "Haltestelle",
     "displayName": "Anzeigename",

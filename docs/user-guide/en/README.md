@@ -31,6 +31,8 @@ When you open the app for the first time, the overview is empty.
 
 The stop then appears as a tile in the overview. The individual fields are described under [Adding a stop](#adding-a-stop).
 
+A short version of this guide is available in the app: the question mark (**Help**) in the top right opens it.
+
 Your stops and settings are saved in your browser. On another device or in another browser you start from scratch, or you [transfer your configuration](#backing-up-and-transferring-the-configuration).
 
 ## Reading the overview
@@ -63,7 +65,7 @@ Open **Settings** (gear icon in the top right) and switch to the **Stop Manageme
 ### Adding a stop
 
 1. Click **Add Stop**.
-2. Choose the **City**: Munich or Wuerzburg.
+2. Choose the **City**: Munich or Würzburg.
 3. Type at least two characters into **Search stop** and pick a result. While the field is empty, the app suggests a few **saved stops**.
 
    ![Searching for a stop](../images/en/add-stop-search.png)

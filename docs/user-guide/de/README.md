@@ -31,6 +31,8 @@ Beim ersten Öffnen ist die Übersicht leer.
 
 Die Haltestelle erscheint danach als Kachel in der Übersicht. Die einzelnen Felder sind unter [Haltestelle hinzufügen](#haltestelle-hinzufügen) beschrieben.
 
+Eine Kurzfassung dieser Anleitung finden Sie in der App: Das Fragezeichen (**Hilfe**) oben rechts öffnet sie.
+
 Ihre Haltestellen und Einstellungen werden in Ihrem Browser gespeichert. Auf einem anderen Gerät oder in einem anderen Browser beginnen Sie neu, oder Sie [übertragen Ihre Konfiguration](#konfiguration-sichern-und-übertragen).
 
 ## Die Übersicht lesen

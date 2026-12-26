@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **In-app help** (#47): a help button in the app bar opens a dialog with
+  short instructions in German and English and a link to the user guide.
 - **User guide** in German and English under `docs/user-guide/`, with
   screenshots, linked from the README (#46). The import/export guide was
   rewritten to match the current interface and is now available in both
