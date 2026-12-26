@@ -21,11 +21,13 @@ import {
 import type { SelectChangeEvent } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import SettingsIcon from '@mui/icons-material/Settings';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import Dashboard from './components/Dashboard';
 import StopWidget from './components/StopWidget';
 import ConfigModal from './components/ConfigModal';
+import HelpDialog from './components/HelpDialog';
 import { useConfigStore } from './store/configStore';
 import type { Departure, StopConfig } from './models';
 import { fetchMuenchenDepartures } from './api/muenchenApi';
@@ -41,6 +43,7 @@ import './App.css';
 
 const App: React.FC = () => {
   const [configOpen, setConfigOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [departuresMap, setDeparturesMap] = useState<Record<string, Departure[]>>({});
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   // Stops whose data provider currently refuses to serve us (e.g. HTTP 429).
@@ -348,8 +351,18 @@ const App: React.FC = () => {
               {t('appTitle')}
             </Typography>
 
-            {/* Settings icon */}
+            {/* Help and settings icons */}
             <Box sx={{ ml: { xs: 0, sm: 'auto' } }}>
+              <Tooltip title={t('help.open')}>
+                <IconButton
+                  color="inherit"
+                  onClick={() => setHelpOpen(true)}
+                  aria-label={t('help.open')}
+                  aria-haspopup="dialog"
+                >
+                  <HelpOutlineIcon />
+                </IconButton>
+              </Tooltip>
               <Tooltip title={t('settings.title')}>
                 <IconButton
                   color="inherit"
@@ -437,6 +450,8 @@ const App: React.FC = () => {
         onMaxDeparturesChange={setMaxDeparturesShown}
       />
       
+      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+
       <Snackbar open={!!error} autoHideDuration={5000} onClose={() => setError(null)}>
         <Alert onClose={() => setError(null)} severity="error">
           {error}

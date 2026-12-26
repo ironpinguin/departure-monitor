@@ -43,6 +43,66 @@
     "dataSources": "Data sources",
     "contact": "Contact"
   },
+  "help": {
+    "open": "Help",
+    "title": "Help",
+    "intro": "The Departure Monitor shows the next departures at your stops in Munich and Würzburg.",
+    "sections": {
+      "stops": {
+        "title": "Managing stops",
+        "items": [
+          "Open the settings (gear icon in the top right) and switch to the “Stop Management” tab.",
+          "With “Add Stop” you choose a city and a stop. Type at least two characters into the search.",
+          "The pencil edits a stop, the bin removes it immediately.",
+          "Display name, walking time, position and visibility are set for each stop separately."
+        ]
+      },
+      "departures": {
+        "title": "Reading departures",
+        "items": [
+          "Each tile shows line, destination and departure time. A value like (+4m) means four minutes of delay.",
+          "Departures you can no longer reach with your walking time are hidden.",
+          "The arrow on a tile reloads the departures of that stop immediately."
+        ]
+      },
+      "transport": {
+        "title": "Munich and Würzburg",
+        "items": [
+          "Munich: data from MVV, lines in their official colours.",
+          "Würzburg: data from Transitous. Real-time data exists for part of the lines only; otherwise you see the scheduled departure."
+        ]
+      },
+      "theme": {
+        "title": "Dark mode",
+        "items": [
+          "Switch dark mode with the toggle in the top left, or in the settings under “Global Settings”."
+        ]
+      },
+      "language": {
+        "title": "Language",
+        "items": [
+          "Choose the language in the selection field in the top left: German or English."
+        ]
+      },
+      "autoRefresh": {
+        "title": "Auto-refresh",
+        "items": [
+          "Departures are reloaded at the interval you set, at least every 60 seconds.",
+          "Pause and resume the refresh with the pause button or the space bar."
+        ]
+      },
+      "keyboard": {
+        "title": "Keyboard",
+        "items": [
+          "Tab and Shift+Tab move between the controls.",
+          "The arrow keys move the focus from cell to cell in the departure table.",
+          "Escape closes the settings and this help."
+        ]
+      }
+    },
+    "guideLink": "Open the detailed user guide",
+    "guideLinkHint": "opens in a new tab"
+  },
   "transportTypes": {
     "bus": "Bus",
     "tram": "Tram",
@@ -77,7 +137,7 @@
     "maxDeparturesHelp": "Limit the number of departures displayed per stop"
   },
   "cities": {
-    "wue": "Wuerzburg",
+    "wue": "Würzburg",
     "muc": "Munich"
   },
   "addEditStopDialog": {
