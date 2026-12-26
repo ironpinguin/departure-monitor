@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **User guide** in German and English under `docs/user-guide/`, with
+  screenshots, linked from the README (#46). The import/export guide was
+  rewritten to match the current interface and is now available in both
+  languages.
 - Footer with a link to the Transitous data sources and a contact link, as
   the Transitous usage policy requires.
 - Message in the stop tile when the data provider does not know a stop,
