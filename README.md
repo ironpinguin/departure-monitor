@@ -86,6 +86,13 @@ Both guides include:
 - Firewall setup instructions
 - Troubleshooting tips
 
+## User Guide
+
+The user guide explains how to use the application: adding stops, reading the overview, settings, keyboard use, and exporting and importing the configuration.
+
+- 🇬🇧 [User guide (English)](docs/user-guide/en/README.md)
+- 🇩🇪 [Benutzerhandbuch (Deutsch)](docs/user-guide/de/README.md)
+
 ## Configuration
 
 ### Adding or Editing Stops
