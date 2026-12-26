@@ -185,6 +185,9 @@ const App: React.FC = () => {
 
   // Initialize departures and set up refresh interval
   useEffect(() => {
+    // Loading departures is what this effect is for: it synchronizes the
+    // tiles with the transit APIs, and marks them as loading while it does.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshAllDepartures();
     
     // Clear existing interval

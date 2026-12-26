@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
  * Custom hook for responsive design using CSS media queries
@@ -6,29 +6,21 @@ import { useState, useEffect } from 'react';
  * @returns boolean - true if the media query matches
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(false);
-
-  useEffect(() => {
+  // The media query list is an external store: subscribe to its changes and
+  // read the current value during render.
+  const subscribe = useCallback((onChange: () => void) => {
     const mediaQueryList = window.matchMedia(query);
-    
-    // Set initial value
-    setMatches(mediaQueryList.matches);
-    
-    // Define the handler function
-    const handleMediaQueryChange = (event: MediaQueryListEvent) => {
-      setMatches(event.matches);
-    };
-    
-    // Add event listener
-    mediaQueryList.addEventListener('change', handleMediaQueryChange);
-    
-    // Cleanup function
+    mediaQueryList.addEventListener('change', onChange);
     return () => {
-      mediaQueryList.removeEventListener('change', handleMediaQueryChange);
+      mediaQueryList.removeEventListener('change', onChange);
     };
   }, [query]);
 
-  return matches;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
 /**

@@ -94,23 +94,21 @@ export const ImportProgressIndicator: React.FC<ImportProgressIndicatorProps> = (
     y: 0
   });
   const progressRef = useRef<HTMLDivElement>(null);
-  const [startTime, setStartTime] = useState<number | null>(null);
+  // When the import became active; only read inside the timer below.
+  const startTimeRef = useRef<number | null>(null);
   const [elapsedTime, setElapsedTime] = useState<number>(0);
 
   // Track elapsed time
   useEffect(() => {
     if (isActive && !isPaused) {
-      if (!startTime) {
-        setStartTime(Date.now());
-      }
+      startTimeRef.current ??= Date.now();
+      const startTime = startTimeRef.current;
       const interval = setInterval(() => {
-        if (startTime) {
-          setElapsedTime(Math.floor((Date.now() - startTime) / 1000));
-        }
+        setElapsedTime(Math.floor((Date.now() - startTime) / 1000));
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [isActive, isPaused, startTime]);
+  }, [isActive, isPaused]);
 
   // Calculate estimated remaining time
   const estimatedRemainingTime = useCallback(() => {

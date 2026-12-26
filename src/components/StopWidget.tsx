@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import type { Departure, StopConfig } from '../models';
 import StopConfigModal from './StopConfigModal';
 import TruncatedText from './TruncatedText';
@@ -37,7 +37,6 @@ const StopWidget: React.FC<StopWidgetProps> = ({
   maxDeparturesShown
 }) => {
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
-  const tableRef = useRef<HTMLTableElement>(null);
   const theme = useTheme();
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -66,9 +65,11 @@ const StopWidget: React.FC<StopWidgetProps> = ({
 
   // Keyboard navigation for table cells
   const handleCellKeyDown = useCallback((event: React.KeyboardEvent, rowIndex: number, colIndex: number) => {
-    if (!tableRef.current) return;
+    // Find the table from the focused cell instead of keeping a ref to it.
+    const table = (event.currentTarget as HTMLElement).closest('table');
+    if (!table) return;
     
-    const rows = tableRef.current.querySelectorAll('tbody tr');
+    const rows = table.querySelectorAll('tbody tr');
     const totalRows = rows.length;
     const totalCols = 3; // line, destination, departure
     
@@ -247,7 +248,6 @@ const StopWidget: React.FC<StopWidgetProps> = ({
         </div>
       ) : (
         <table
-          ref={tableRef}
           id={tableId}
           style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem', tableLayout: 'fixed' }}
           aria-label={t('stopWidget.departureTableLabel', { stopName: stopConfig.name })}
