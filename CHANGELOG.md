@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+-
+
+### Changed
+-
+
+### Deprecated
+-
+
+### Removed
+-
+
+### Fixed
+-
+
+### Security
+-
+
+## [3.2.0] - 2026-12-26
+
+### Added
 - **In-app help** (#47): a help button in the app bar opens a dialog with
   short instructions in German and English and a link to the user guide.
 - **User guide** in German and English under `docs/user-guide/`, with
@@ -18,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Transitous usage policy requires.
 - Message in the stop tile when the data provider does not know a stop,
   asking to select the stop again.
+- Message in the stop tile and in the stop search when a data provider
+  blocks requests (HTTP 429), instead of "no departures" or a generic
+  error (#65).
 
 ### Changed
 - **Würzburg data source** - Würzburg departures, stop search and line
@@ -31,18 +54,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Predefined Würzburg stops use the current names "Philosophische Fakultät"
   and "Hubland TGZ".
 - Cancelled Würzburg departures are no longer listed.
-
-### Deprecated
--
+- Upgraded dependencies across major versions: vite 8, vitest 5,
+  i18next 26, react-i18next 17, jsdom 31, `@vitejs/plugin-react` 6,
+  `eslint-plugin-react-hooks` 7 and `tar` 8, among others (#60–#64,
+  #67–#71, #74, #76, #79, #80, #83). Several components were adapted to
+  the stricter React hooks lint rules without changing their behaviour (#86).
+- Dependabot version updates for npm are enabled (#59).
 
 ### Removed
--
+- Dropped the unused dev dependency `commander` (#85).
 
 ### Fixed
--
-
-### Security
--
+- Munich stop search answers in under a second instead of about 13 seconds
+  and no longer lists places that are not stops (#65).
+- Typo "Heltestelle entfernen" in the German interface; the English city
+  selection shows "Würzburg" instead of "Wuerzburg".
 
 ## [3.1.1] - 2026-11-21
 
