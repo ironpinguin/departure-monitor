@@ -31,3 +31,21 @@ export function throwIfProviderBlocked(response: Response, city: Cities): void {
     throw new ProviderUnavailableError(city, response.status);
   }
 }
+
+/**
+ * Thrown when the provider does not know a stop ID, e.g. a stop saved with an
+ * ID of the previous Würzburg provider that could not be converted, or an ID
+ * that was dropped from the provider's timetable data. The UI asks the user to
+ * select the stop again.
+ */
+export class StopNotFoundError extends Error {
+  readonly city: Cities;
+  readonly stopId: string;
+
+  constructor(city: Cities, stopId: string) {
+    super(`Stop "${stopId}" is unknown to the transit data provider for "${city}"`);
+    this.name = 'StopNotFoundError';
+    this.city = city;
+    this.stopId = stopId;
+  }
+}

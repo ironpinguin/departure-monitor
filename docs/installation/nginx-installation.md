@@ -158,16 +158,6 @@ server {
         add_header Pragma "no-cache";
     }
 
-    # Würzburg public transport API proxy
-    location /wuerzburg-api/ {
-        rewrite ^/wuerzburg-api/(.*)$ /$1 break;
-        proxy_pass https://whitelabel.bahnland-bayern.de/;
-        proxy_set_header Host whitelabel.bahnland-bayern.de;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
     # Munich MVV API proxy
     location /mvv-api/ {
         rewrite ^/mvv-api/(.*)$ /$1 break;
@@ -266,16 +256,6 @@ This ensures that React Router can handle client-side navigation properly.
 The application requires proxying to external APIs to avoid CORS issues:
 
 ```nginx
-# Würzburg public transport API
-location /wuerzburg-api/ {
-    rewrite ^/wuerzburg-api/(.*)$ /$1 break;
-    proxy_pass https://whitelabel.bahnland-bayern.de/;
-    proxy_set_header Host whitelabel.bahnland-bayern.de;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-
 # Munich MVV API
 location /mvv-api/ {
     rewrite ^/mvv-api/(.*)$ /$1 break;
@@ -312,12 +292,6 @@ If deploying to a subdirectory (e.g., `https://example.com/departure-monitor/`):
 location /departure-monitor {
     alias /var/www/departure-monitor;
     try_files $uri $uri/ /departure-monitor/index.html;
-}
-
-location /departure-monitor/wuerzburg-api/ {
-    rewrite ^/departure-monitor/wuerzburg-api/(.*)$ /$1 break;
-    proxy_pass https://whitelabel.bahnland-bayern.de/;
-    # ... proxy headers
 }
 
 location /departure-monitor/mvv-api/ {

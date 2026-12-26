@@ -38,7 +38,7 @@ pnpm release           # Full release process with archives
 
 ### API Integration
 - **Munich MVV API** (`src/api/munich.ts`) - Direct API calls
-- **Würzburg EFA API** (`src/api/wuerzburg.ts`) - Proxied through `/wuerzburg-api`
+- **Würzburg Transitous API** (`src/api/wuerzburgApi.ts`) - Direct calls to `api.transitous.org` (CORS allowed, no proxy)
 - **Vite proxy configuration** for development API calls
 
 ### Component Structure
@@ -56,7 +56,7 @@ pnpm release           # Full release process with archives
 
 ## Key Configuration Files
 
-- **vite.config.ts** - Proxy setup for Würzburg API (`/wuerzburg-api`)
+- **vite.config.ts** - Proxy setup for the Munich EFA stop search (`/mvv-efa-api`)
 - **tsconfig.json** - Project references for build optimization
 - **eslint.config.js** - Modern flat config with React/TypeScript rules
 - **docker-compose.yml** - Production deployment with Nginx
@@ -68,7 +68,7 @@ pnpm release           # Full release process with archives
 - Dependencies include React 19 features and MUI 7 components
 
 ### API Proxy
-- Development server proxies Würzburg API to avoid CORS
+- Development server proxies the Munich EFA stop search to avoid CORS; Würzburg (Transitous) needs no proxy
 - Production uses Nginx reverse proxy configuration
 
 ### Accessibility Requirements
@@ -105,7 +105,7 @@ The project uses strict TypeScript settings and ESLint rules. Follow existing co
 ## Transport System Integration
 
 - **Munich MVV**: Direct API integration with official color schemes
-- **Würzburg**: EFA API via proxy with custom parsing
+- **Würzburg**: Transitous (MOTIS) API, stop IDs are platform IDs like `de-DELFI_de:09663:308:0:11`
 - **Extensible design**: New cities can be added by implementing the transport interface
 
 ## Deployment

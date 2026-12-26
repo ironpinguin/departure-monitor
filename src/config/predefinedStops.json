@@ -1,7 +1,7 @@
 {
   "wue": [
-    { "id": "wue-1", "name": "Philosophisches Institut", "stopId": "de:09663:308", "walkingTimeMinutes": 5 },
-    { "id": "wue-2", "name": "Magdalene-Schoch-Straße", "stopId": "de:09663:246", "walkingTimeMinutes": 10 }
+    { "id": "wue-1", "name": "Philosophische Fakultät", "stopId": "de-DELFI_de:09663:308:0:11", "walkingTimeMinutes": 5 },
+    { "id": "wue-2", "name": "Hubland TGZ", "stopId": "de-DELFI_de:09663:246:0:11", "walkingTimeMinutes": 10 }
   ],
   "muc": [
     { "id": "muc-1", "name": "St.-Cajetan-Straße", "stopId": "de:09162:161", "walkingTimeMinutes": 5 },

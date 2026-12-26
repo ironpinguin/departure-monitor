@@ -157,27 +157,18 @@ Create `/etc/apache2/sites-available/departure-monitor.conf`:
     # Handle SPA routing - redirect all non-file requests to index.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} !^/(wuerzburg-api|mvv-api)/
+    RewriteCond %{REQUEST_URI} !^/mvv-api/
     RewriteRule ^(.*)$ /index.html [QSA,L]
     
     # API Proxy Configuration
     ProxyPreserveHost On
     ProxyRequests Off
     
-    # Würzburg public transport API
-    ProxyPass /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-    ProxyPassReverse /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-    
     # Munich MVV API
     ProxyPass /mvv-api/ https://www.mvv-muenchen.de/
     ProxyPassReverse /mvv-api/ https://www.mvv-muenchen.de/
     
     # Set proxy headers
-    <Location "/wuerzburg-api/">
-        RequestHeader set Host "whitelabel.bahnland-bayern.de"
-        RequestHeader set X-Forwarded-Proto "https"
-    </Location>
-    
     <Location "/mvv-api/">
         RequestHeader set Host "www.mvv-muenchen.de"
         RequestHeader set X-Forwarded-Proto "https"
@@ -231,27 +222,18 @@ Add to `/etc/httpd/conf.d/departure-monitor.conf`:
     # Handle SPA routing - redirect all non-file requests to index.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} !^/(wuerzburg-api|mvv-api)/
+    RewriteCond %{REQUEST_URI} !^/mvv-api/
     RewriteRule ^(.*)$ /index.html [QSA,L]
     
     # API Proxy Configuration
     ProxyPreserveHost On
     ProxyRequests Off
     
-    # Würzburg public transport API
-    ProxyPass /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-    ProxyPassReverse /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-    
     # Munich MVV API
     ProxyPass /mvv-api/ https://www.mvv-muenchen.de/
     ProxyPassReverse /mvv-api/ https://www.mvv-muenchen.de/
     
     # Set proxy headers
-    <Location "/wuerzburg-api/">
-        RequestHeader set Host "whitelabel.bahnland-bayern.de"
-        RequestHeader set X-Forwarded-Proto "https"
-    </Location>
-    
     <Location "/mvv-api/">
         RequestHeader set Host "www.mvv-muenchen.de"
         RequestHeader set X-Forwarded-Proto "https"
@@ -351,7 +333,7 @@ RewriteEngine On
 # Handle SPA routing - redirect all non-file requests to index.html
 RewriteCond %{REQUEST_FILENAME} !-f          # Not a file
 RewriteCond %{REQUEST_FILENAME} !-d          # Not a directory
-RewriteCond %{REQUEST_URI} !^/(wuerzburg-api|mvv-api)/  # Not API endpoints
+RewriteCond %{REQUEST_URI} !^/mvv-api/  # Not API endpoints
 RewriteRule ^(.*)$ /index.html [QSA,L]       # Redirect to index.html
 ```
 
@@ -366,20 +348,11 @@ The application requires proxying to external APIs to avoid CORS issues:
 ProxyPreserveHost On
 ProxyRequests Off
 
-# Würzburg public transport API
-ProxyPass /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-ProxyPassReverse /wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-
 # Munich MVV API
 ProxyPass /mvv-api/ https://www.mvv-muenchen.de/
 ProxyPassReverse /mvv-api/ https://www.mvv-muenchen.de/
 
 # Set appropriate headers for proxied requests
-<Location "/wuerzburg-api/">
-    RequestHeader set Host "whitelabel.bahnland-bayern.de"
-    RequestHeader set X-Forwarded-Proto "https"
-</Location>
-
 <Location "/mvv-api/">
     RequestHeader set Host "www.mvv-muenchen.de"
     RequestHeader set X-Forwarded-Proto "https"
@@ -422,14 +395,11 @@ Alias /departure-monitor /var/www/html/departure-monitor
     RewriteBase /departure-monitor/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} !^/departure-monitor/(wuerzburg-api|mvv-api)/
+    RewriteCond %{REQUEST_URI} !^/departure-monitor/mvv-api/
     RewriteRule ^(.*)$ /departure-monitor/index.html [QSA,L]
 </Directory>
 
 # API proxies for subdirectory deployment
-ProxyPass /departure-monitor/wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-ProxyPassReverse /departure-monitor/wuerzburg-api/ https://whitelabel.bahnland-bayern.de/
-
 ProxyPass /departure-monitor/mvv-api/ https://www.mvv-muenchen.de/
 ProxyPassReverse /departure-monitor/mvv-api/ https://www.mvv-muenchen.de/
 ```
@@ -447,7 +417,7 @@ RewriteEngine On
 # Handle SPA routing
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_URI} !^/(wuerzburg-api|mvv-api)/
+RewriteCond %{REQUEST_URI} !^/mvv-api/
 RewriteRule ^(.*)$ /index.html [QSA,L]
 
 # Cache static assets

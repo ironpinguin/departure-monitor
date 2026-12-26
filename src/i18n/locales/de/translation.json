@@ -35,7 +35,13 @@
     "departureTime": "Live-Abfahrt um {{time}}",
     "onTime": "Pünktlich",
     "delayed": "{{minutes}} Minuten Verspätung",
-    "providerUnavailable": "Abfahrtsdaten für diese Stadt sind derzeit nicht verfügbar: Der Datenanbieter blockiert die Anfragen."
+    "providerUnavailable": "Abfahrtsdaten für diese Stadt sind derzeit nicht verfügbar: Der Datenanbieter blockiert die Anfragen.",
+    "stopNotFound": "Diese Haltestelle wurde beim Datenanbieter nicht gefunden. Bitte wählen Sie sie in den Einstellungen neu aus."
+  },
+  "footer": {
+    "wuerzburgData": "Würzburg-Daten: Transitous.",
+    "dataSources": "Datenquellen",
+    "contact": "Kontakt"
   },
   "transportTypes": {
     "bus": "Bus",
