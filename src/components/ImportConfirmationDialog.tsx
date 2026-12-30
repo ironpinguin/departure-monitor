@@ -1,7 +1,6 @@
 /**
  * Import-Bestätigungsdialog-Komponente
  * Modal-Dialog mit Vorschau und Optionen für den Import-Prozess
- * Enhanced with progress indicator and improved accessibility
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
@@ -9,9 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfigStore } from '../store/configStore';
 import ImportPreviewComponent from './ImportPreviewComponent';
 import ImportOptionsComponent from './ImportOptionsComponent';
-import { ImportProgressIndicator } from './ImportDialog/ImportProgressIndicator';
 import type { ConfigExport, ImportOptions, ImportResult } from '../types/configExport';
-import type { ImportProgressStep } from './ImportDialog/ImportProgressIndicator';
 import { Tabs, Tab, Box } from '@mui/material';
 import PreviewIcon from '@mui/icons-material/Visibility';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -68,48 +65,6 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
       setCurrentStep('preview');
     }
   }
-  const [importProgress, setImportProgress] = useState(0);
-  const [currentImportStep, setCurrentImportStep] = useState(0);
-
-  // Import-Schritte für den Progress Indicator
-  const importSteps = useMemo(() => {
-    const steps: ImportProgressStep[] = [
-      {
-        id: 'validation',
-        label: t('import.progress.validation'),
-        description: t('import.progress.validation_description'),
-        completed: validationResult?.isValid === true,
-        active: currentImportStep === 0,
-        hasError: validationResult?.isValid === false,
-        errorMessage: validationResult?.errors?.[0]?.message
-      },
-      {
-        id: 'backup',
-        label: t('import.progress.backup'),
-        description: t('import.progress.backup_description'),
-        completed: currentImportStep > 1,
-        active: currentImportStep === 1,
-        hasError: false
-      },
-      {
-        id: 'import',
-        label: t('import.progress.import'),
-        description: t('import.progress.import_description'),
-        completed: currentImportStep > 2,
-        active: currentImportStep === 2,
-        hasError: false
-      },
-      {
-        id: 'finalize',
-        label: t('import.progress.finalize'),
-        description: t('import.progress.finalize_description'),
-        completed: currentImportStep > 3,
-        active: currentImportStep === 3,
-        hasError: false
-      }
-    ];
-    return steps;
-  }, [t, validationResult, currentImportStep]);
 
   // Dialog schließen und Zustand zurücksetzen
   const handleClose = useCallback(() => {
@@ -119,51 +74,25 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
     onClose();
   }, [isImporting, onClose]);
 
-  // Import ausführen mit Progress-Tracking
   const handleImport = useCallback(async () => {
     if (!config || isImporting) return;
     
     setIsImporting(true);
-    setImportProgress(0);
-    setCurrentImportStep(0);
-    
     try {
-      // Schritt 1: Validierung (bereits durchgeführt)
-      setCurrentImportStep(1);
-      setImportProgress(25);
-      await new Promise(resolve => setTimeout(resolve, 500)); // Simulate delay
-      
-      // Schritt 2: Backup (wenn aktiviert)
-      if (importOptions.createBackup) {
-        setCurrentImportStep(2);
-        setImportProgress(50);
-        await new Promise(resolve => setTimeout(resolve, 800)); // Simulate backup time
-      }
-      
-      // Schritt 3: Import durchführen
-      setCurrentImportStep(3);
-      setImportProgress(75);
       const result = await importConfig(config, importOptions);
-      
-      // Schritt 4: Finalisierung
-      setCurrentImportStep(4);
-      setImportProgress(100);
-      await new Promise(resolve => setTimeout(resolve, 300)); // Simulate finalization
-      
       if (result.success) {
         onImportSuccess(result);
-        handleClose();
       } else {
-        onImportError(result.messages.join('\n'));
+        const error = result.validation.errors[0]?.message;
+        onImportError(result.messages.map(message => t(message, { error })).join('\n'));
       }
+      handleClose();
     } catch (error) {
       onImportError(error instanceof Error ? error.message : 'Unbekannter Import-Fehler');
     } finally {
       setIsImporting(false);
-      setImportProgress(0);
-      setCurrentImportStep(0);
     }
-  }, [config, importOptions, isImporting, importConfig, onImportSuccess, onImportError, handleClose]);
+  }, [config, importOptions, isImporting, importConfig, onImportSuccess, onImportError, handleClose, t]);
 
   // Schritt-Navigation
   const goToStep = useCallback((step: typeof currentStep) => {
@@ -231,6 +160,7 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
       onKeyDown={handleKeyDown}
       role="dialog"
       aria-modal="true"
+      aria-busy={isImporting}
       aria-labelledby="import-dialog-title"
     >
       <div className="import-dialog">
@@ -241,24 +171,7 @@ export const ImportConfirmationDialog: React.FC<ImportConfirmationDialogProps> =
           </h2>
         </div>
 
-        {/* Tab-Navigation oder Progress Indicator */}
-        {isImporting ? (
-          <ImportProgressIndicator
-            progress={importProgress}
-            steps={importSteps}
-            currentStepIndex={currentImportStep}
-            isActive={isImporting}
-            showDetails={true}
-            showTimeEstimates={true}
-            showSteps={true}
-            variant="linear"
-            size="medium"
-            animated={true}
-            theme="primary"
-            testId="import-progress"
-            ariaLabel={t('import.dialog.progress_aria_label')}
-          />
-        ) : (
+        {!isImporting && (
           <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <Tabs
               value={stepToTabIndex(currentStep)}

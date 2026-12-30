@@ -208,6 +208,13 @@
     "success": {
       "message": "Configuration imported successfully"
     },
+    "restore": {
+      "saved": "Backup saved in this browser on {{date}}",
+      "button": "Restore backup",
+      "confirm": "Replace your current stops and settings with the backup? Any changes since the backup will be lost.",
+      "success": "Stops and settings restored.",
+      "error": "Could not restore the backup. Check the available storage in your browser."
+    },
     "dialog": {
       "title": "Import Configuration",
       "step": "Step",
@@ -272,7 +279,7 @@
       "import_global_settings": "Import global settings",
       "import_global_settings_description": "Apply language, refresh interval and other global settings",
       "create_backup": "Create backup",
-      "create_backup_description": "Save current configuration before import",
+      "create_backup_description": "Save your current stops and settings in this browser, replacing the previous backup.",
       "advanced_options": "Advanced Options",
       "advanced_title": "Advanced Settings",
       "import_only_visible": "Import only visible stops",
@@ -342,7 +349,9 @@
     "validation": {
       "import_cancelled": "Import cancelled: Validation errors found",
       "backup_created": "Backup of current configuration created",
-      "stops_imported": "{{count}} stops imported successfully",
+      "storage_unavailable": "Could not save the configuration. Check your browser’s available storage and site permissions.",
+      "stops_imported_one": "{{count}} stop imported",
+      "stops_imported": "{{count}} stops imported",
       "global_settings_applied": "Global settings applied",
       "import_failed": "Import failed: {{error}}",
       "unknown_import_error": "Unknown import error",

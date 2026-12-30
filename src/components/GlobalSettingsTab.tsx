@@ -37,8 +37,8 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
   maxDeparturesShown,
   onMaxDeparturesChange,
 }) => {
-  const { t } = useTranslation();
-  const { exportConfig } = useConfigStore();
+  const { t, i18n } = useTranslation();
+  const { exportConfig, lastImportBackup, restoreFromBackup } = useConfigStore();
   
   // Export-State
   const [isExporting, setIsExporting] = useState(false);
@@ -55,7 +55,12 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
     type: 'success' | 'error' | null;
     message: string;
     details?: string;
+    importedStopsCount?: number;
   }>({ type: null, message: '' });
+  const importDetails = importStatus.importedStopsCount === undefined
+    ? importStatus.details
+    : t('import.validation.stops_imported', { count: importStatus.importedStopsCount });
+
   const handleRefreshIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     if (!isNaN(value) && value >= 60) {
@@ -120,7 +125,7 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
   const handleImportError = (error: string) => {
     setImportStatus({
       type: 'error',
-      message: t('import.error.message', 'Import fehlgeschlagen'),
+      message: 'import.error.message',
       details: error
     });
   };
@@ -128,8 +133,8 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
   const handleImportComplete = (result: ImportResult) => {
     setImportStatus({
       type: 'success',
-      message: t('import.success.message', 'Konfiguration erfolgreich importiert'),
-      details: `${result.importedStopsCount} Stops importiert`
+      message: 'import.success.message',
+      importedStopsCount: result.importedStopsCount
     });
     setImportDialogOpen(false);
     setImportConfig(null);
@@ -140,6 +145,14 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
     setImportConfig(null);
   };
 
+  const handleRestore = () => {
+    if (!lastImportBackup || !window.confirm(t('import.restore.confirm'))) return;
+    const restored = restoreFromBackup(lastImportBackup);
+    setImportStatus({
+      type: restored ? 'success' : 'error',
+      message: restored ? 'import.restore.success' : 'import.restore.error'
+    });
+  };
 
   return (
     <Box sx={{ p: 2 }}>
@@ -248,6 +261,19 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
             className="import-button--styled"
           />
           
+          {lastImportBackup && (
+            <Box sx={{ mt: 2 }}>
+              <Typography id="import-backup-date" variant="body2" color="text.secondary">
+                {t('import.restore.saved', {
+                  date: new Date(lastImportBackup.timestamp).toLocaleString(i18n.resolvedLanguage)
+                })}
+              </Typography>
+              <Button onClick={handleRestore} aria-describedby="import-backup-date">
+                {t('import.restore.button')}
+              </Button>
+            </Box>
+          )}
+
           {/* Import-Status-Anzeige */}
           {importStatus.type && (
             <Alert
@@ -256,11 +282,11 @@ const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
               onClose={() => setImportStatus({ type: null, message: '' })}
             >
               <Typography variant="body2">
-                {importStatus.message}
+                {t(importStatus.message)}
               </Typography>
-              {importStatus.details && (
+              {importDetails && (
                 <Typography variant="caption" component="div" sx={{ mt: 1 }}>
-                  {importStatus.details}
+                  {importDetails}
                 </Typography>
               )}
             </Alert>

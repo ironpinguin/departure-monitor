@@ -29,12 +29,13 @@ interface ConfigState extends AppConfig {
   mergeStops: (existingStops: StopConfig[], importedStops: StopConfig[], strategy?: 'replace' | 'merge') => StopConfig[];
   
   // Backup/Restore-Funktionalität
+  lastImportBackup?: ImportResult['backup'];
   createBackup: () => { timestamp: string; config: AppConfig };
   restoreFromBackup: (backup: { timestamp: string; config: AppConfig }) => boolean;
   
   // Interne Hilfsfunktionen
   _getState: () => AppConfig;
-  _setState: (config: AppConfig) => void;
+  _setState: (config: AppConfig, lastImportBackup?: ImportResult['backup']) => void;
   
   // Extracted import helper functions for reduced complexity
   _validateImportPreConditions: (config: ConfigExport, importOptions: ImportOptions) => ImportResult | null;
@@ -58,6 +59,8 @@ const getInitialState = (): AppConfig => {
   
   return defaultState;
 };
+
+const storage = createJSONStorage<ConfigState>(() => localStorage);
 
 export const useConfigStore = create<ConfigState>()(
   persist(
@@ -105,8 +108,8 @@ export const useConfigStore = create<ConfigState>()(
           const mergedStops = get()._processMergeStrategy(currentState, config, importOptions);
           const newConfig = get()._buildNewConfiguration(currentState, config, mergedStops, importOptions);
           
-          // Apply configuration
-          get()._setState(newConfig);
+          // Save the import and its backup in the same localStorage write.
+          get()._setState(newConfig, backup ?? get().lastImportBackup);
           
           // Build success result
           return get()._buildSuccessResult(config, newConfig, backup, importOptions);
@@ -221,6 +224,9 @@ export const useConfigStore = create<ConfigState>()(
       
       // Extracted error handling logic
       _handleImportError: (error: unknown, config: ConfigExport) => {
+        if (error instanceof DOMException && (error.name === 'QuotaExceededError' || error.name === 'SecurityError')) {
+          return get()._createValidationErrorResult('STORAGE_UNAVAILABLE', error.message, config);
+        }
         loggers.configStore.error('Import operation failed', {
           context: 'configStore.importConfig',
           configSchemaVersion: config.schemaVersion,
@@ -384,19 +390,30 @@ export const useConfigStore = create<ConfigState>()(
         };
       },
       
-      _setState: (config: AppConfig): void => {
-        set({
-          stops: config.stops,
-          darkMode: config.darkMode,
-          refreshIntervalSeconds: config.refreshIntervalSeconds,
-          maxDeparturesShown: config.maxDeparturesShown,
-          language: config.language,
-        });
+      _setState: (config, lastImportBackup): void => {
+        if (lastImportBackup && !storage) {
+          throw new DOMException('Browser storage is unavailable', 'SecurityError');
+        }
+        const previous = get();
+        try {
+          set({
+            stops: config.stops,
+            darkMode: config.darkMode,
+            refreshIntervalSeconds: config.refreshIntervalSeconds,
+            maxDeparturesShown: config.maxDeparturesShown,
+            language: config.language,
+            lastImportBackup,
+          });
+        } catch (error) {
+          // Zustand updates memory before writing to storage, which can fail if full.
+          set(previous, true);
+          throw error;
+        }
       },
     }),
     {
       name: 'departure-monitor-config',
-      storage: createJSONStorage(() => localStorage),
+      storage,
     }
   )
 );

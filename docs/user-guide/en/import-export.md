@@ -48,7 +48,13 @@ Under **Advanced Options**:
 | **Preserve positions** | Keeps the order of your existing stops. |
 | **Validate before import** | Checks the file for errors before importing. |
 
-> **Note:** The backup from the **Create backup** option cannot be restored through the interface. If you want to be able to go back to your old state, export your configuration before importing.
+### Restoring a backup
+
+Under **Settings → Global Settings**, check the backup date below **Import Configuration**. Click **Restore backup** and confirm to replace all current stops and settings, including any changes made since the import.
+
+![Backup date and Restore backup in Global Settings](../images/en/restore-backup.png)
+
+The backup stays in this browser after you reload the page. The next import with **Create backup** selected replaces it. Restoring the backup or clearing your browser data removes it. To keep a separate copy, export your configuration as a file.
 
 ### Which files are accepted
 
