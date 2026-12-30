@@ -208,6 +208,13 @@
     "success": {
       "message": "Konfiguration erfolgreich importiert"
     },
+    "restore": {
+      "saved": "Backup vom {{date}} in diesem Browser",
+      "button": "Backup wiederherstellen",
+      "confirm": "Aktuelle Haltestellen und Einstellungen durch das Backup ersetzen? Alle Änderungen seit der Sicherung gehen verloren.",
+      "success": "Haltestellen und Einstellungen wiederhergestellt.",
+      "error": "Das Backup konnte nicht wiederhergestellt werden. Bitte prüfen Sie den verfügbaren Speicherplatz im Browser."
+    },
     "dialog": {
       "title": "Konfiguration importieren",
       "step": "Schritt",
@@ -272,7 +279,7 @@
       "import_global_settings": "Globale Einstellungen importieren",
       "import_global_settings_description": "Sprache, Aktualisierungsintervall und andere globale Einstellungen übernehmen",
       "create_backup": "Backup erstellen",
-      "create_backup_description": "Aktuelle Konfiguration vor Import sichern",
+      "create_backup_description": "Aktuelle Haltestellen und Einstellungen in diesem Browser sichern und das bisherige Backup ersetzen.",
       "advanced_options": "Erweiterte Optionen",
       "advanced_title": "Erweiterte Einstellungen",
       "import_only_visible": "Nur sichtbare Stops importieren",
@@ -342,7 +349,9 @@
     "validation": {
       "import_cancelled": "Import abgebrochen: Validierungsfehler gefunden",
       "backup_created": "Backup der aktuellen Konfiguration erstellt",
-      "stops_imported": "{{count}} Stops erfolgreich importiert",
+      "storage_unavailable": "Die Konfiguration konnte nicht gespeichert werden. Bitte prüfen Sie den verfügbaren Speicherplatz und die Website-Berechtigungen im Browser.",
+      "stops_imported_one": "{{count}} Haltestelle importiert",
+      "stops_imported": "{{count}} Haltestellen importiert",
       "global_settings_applied": "Globale Einstellungen übernommen",
       "import_failed": "Import fehlgeschlagen: {{error}}",
       "unknown_import_error": "Unbekannter Import-Fehler",

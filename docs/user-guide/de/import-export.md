@@ -48,7 +48,13 @@ Unter **Erweiterte Optionen**:
 | **Positionen beibehalten** | Behält die Reihenfolge Ihrer vorhandenen Haltestellen bei. |
 | **Vor Import validieren** | Prüft die Datei auf Fehler, bevor importiert wird. |
 
-> **Hinweis:** Das Backup aus der Option **Backup erstellen** lässt sich über die Oberfläche nicht wiederherstellen. Wenn Sie zu Ihrem alten Stand zurückkehren möchten, exportieren Sie Ihre Konfiguration vor dem Import.
+### Backup wiederherstellen
+
+Prüfen Sie unter **Einstellungen → Globale Einstellungen** das Datum des Backups unter **Konfiguration importieren**. Klicken Sie auf **Backup wiederherstellen** und bestätigen Sie die Auswahl. Dadurch ersetzen Sie alle aktuellen Haltestellen und Einstellungen. Änderungen seit dem Import gehen verloren.
+
+![Backup mit Datum in den globalen Einstellungen](../images/de/restore-backup.png)
+
+Das Backup bleibt nach dem Neuladen der Seite in diesem Browser gespeichert. Der nächste Import mit **Backup erstellen** ersetzt es. Wenn Sie das Backup wiederherstellen oder die Browserdaten löschen, wird es entfernt. Für eine separate Kopie exportieren Sie Ihre Konfiguration als Datei.
 
 ### Welche Dateien angenommen werden
 
